@@ -1,0 +1,52 @@
+TekSpeak is MIT licensed (see LICENSE). Copyright (c) 2026 Napištu / TekTribe.
+
+It is built on the open-source parts listed below, which are bundled into the Windows build (the TekSpeak
+folder with TekSpeak.exe). None of them sends data anywhere. TekSpeak works fully offline. It uses the network
+only for two things you start yourself: downloading the neural voice pack (Voices page) and checking for
+updates (Settings, Updates). Neither sends anything about you or your documents.
+
+Runtime dependencies
+--------------------
+| Part | Version | Licence | Used for |
+|---|---|---|---|
+| Qt for Python (PySide6-Essentials, shiboken6) | 6.12.x | LGPL-3.0 (see note below) | The windows, buttons and glass look |
+| sherpa-onnx, sherpa-onnx-core | 2.0.4 | Apache-2.0 | Runs the offline neural voices |
+| ONNX Runtime (inside sherpa-onnx-core) | bundled | MIT | Neural network engine under sherpa-onnx |
+| numpy | 2.x | BSD-3-Clause (and 0BSD, MIT, Zlib, CC0 parts) | Audio sample handling |
+| sounddevice | 0.5.x | MIT | Plays the speech |
+| PortAudio (bundled with sounddevice on Windows, non-ASIO build) | 19.x | MIT | Sound output behind sounddevice |
+| comtypes (Windows only) | 1.4+ | MIT | Talks to the Windows built-in voices (SAPI 5) |
+| pypdf | 5+ | BSD-3-Clause | Reads PDF files |
+| python-docx | 1.1+ | MIT | Reads Word (.docx) files |
+| lxml (used by python-docx) | 5+ | BSD-3-Clause | XML behind python-docx |
+| typing-extensions | 4+ | PSF-2.0 | Helper used by other parts |
+| cffi, pycparser (used by sounddevice) | - | MIT-0, BSD-3-Clause | Helpers behind sounddevice |
+| CPython | 3.12 | PSF License | The Python runtime inside the Windows build |
+| EPUB, TXT and Markdown reading | - | TekSpeak's own code | Python's own zip, XML and HTML modules |
+
+Downloaded voice pack (not bundled; downloaded only when you click Download on the Voices page)
+--------------------
+| Kokoro-82M neural voices, sherpa-onnx int8 pack (kokoro-int8-multi-lang-v1_0) | v1.0 | Apache-2.0 | 28 English neural voices |
+
+The download comes from https://github.com/k2-fsa/sherpa-onnx/releases (tts-models). The archive also contains
+an espeak-ng-data folder (espeak-ng is GPL-3.0). TekSpeak does not use it and does not unpack it: only the model,
+voice, token and English lexicon files and the Apache-2.0 LICENSE are saved.
+
+Not used, on purpose
+--------------------
+* kokoro-onnx: depends on phonemizer (GPL-3.0) and espeakng-loader (bundles espeak-ng, GPL-3.0).
+* espeak-ng: GPL-3.0.
+* ebooklib (EPUB): AGPL-3.0.
+* num2words: LGPL.
+* Qt Multimedia: brings FFmpeg (LGPL) libraries.
+* The ASIO build of PortAudio shipped in the sounddevice wheel (Steinberg ASIO SDK terms) is left out.
+
+Note on Qt for Python (LGPL-3.0)
+--------------------
+TekSpeak uses Qt for Python as an unmodified library, loaded from its own separate files (the Windows build is a
+folder, not one sealed .exe), so you may replace those Qt and PySide6 files with your own build of the same
+version. LGPL v3 text: https://www.gnu.org/licenses/lgpl-3.0.html (licenses/LGPL-3.0.txt). Qt and PySide6 source:
+https://download.qt.io/official_releases/ and https://code.qt.io. The GPL v3 text is in licenses/GPL-3.0.txt.
+
+Build tools (not part of the program you run): PyInstaller (GPL-2.0 with a bootloader exception that allows
+building programs under any licence), Inno Setup (Inno Setup licence, BSD-style), pytest (MIT).

@@ -1,0 +1,64 @@
+name: windows-ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Licence audit (no GPL / LGPL / AGPL / MPL runtime packages besides Qt itself)
+        run: python scripts/license_audit.py
+
+      - name: Tests (offscreen GUI)
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m pytest -q -rs
+
+      - name: PyInstaller one-folder build
+        run: pyinstaller packaging/tekspeak.spec --noconfirm
+
+      - name: Smoke-test the frozen program
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist\TekSpeak\TekSpeak.exe -ArgumentList "--diagnose", "diagnose.json" -Wait -PassThru
+          Get-Content diagnose.json
+          if ($p.ExitCode -ne 0) { throw "--diagnose failed (exit $($p.ExitCode))" }
+          $p = Start-Process -FilePath dist\TekSpeak\TekSpeak.exe -ArgumentList "--smoke-gui" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "GUI smoke test failed (exit $($p.ExitCode))" }
+          $bad = Get-ChildItem -Recurse dist\TekSpeak | Where-Object { $_.Name -match "(?i)espeak|phonemizer|asio|num2words|misaki" }
+          if ($bad) { throw "Unwanted component bundled: $($bad.FullName -join ', ')" }
+
+      - name: Installer, portable zip and SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $v = python -c "import sys; sys.path.insert(0,'src'); from tekspeak.branding import APP_VERSION; print(APP_VERSION)"
+          choco install innosetup -y --no-progress
+          ./packaging/make_release.ps1 -AppDir dist/TekSpeak -Version $v -OutDir release
+          echo "REL_NAME=TekSpeak-$v-windows" >> $env:GITHUB_ENV
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.REL_NAME }}
+          path: |
+            release/*-win64-setup.exe
+            release/*-win64-portable.zip
+            release/SHA256SUMS.txt
+          retention-days: 30
