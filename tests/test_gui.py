@@ -192,7 +192,10 @@ def test_voices_page(win, app):
     pump(app, 0.2)
     page = win.pages["voices"]
     assert "Not installed" in page.pack_status.text()
-    assert "only available on Windows" in page.win_status.text()
+    if sys.platform == "win32":
+        assert "Windows voice" in page.win_status.text() or "found" in page.win_status.text()
+    else:
+        assert "only available on Windows" in page.win_status.text()
 
 
 def test_theme_switch_rebuild_keeps_text(win, app):

@@ -27,6 +27,17 @@ jobs:
       - name: Licence audit (no GPL / LGPL / AGPL / MPL runtime packages besides Qt itself)
         run: python scripts/license_audit.py
 
+      - name: Fetch the Kokoro neural voice pack for the neural-voice tests (checksum-verified)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force .models | Out-Null
+          $f = ".models/kokoro-int8-multi-lang-v1_0.tar.bz2"
+          Invoke-WebRequest -Uri "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-multi-lang-v1_0.tar.bz2" -OutFile $f
+          $h = (Get-FileHash $f -Algorithm SHA256).Hash.ToLower()
+          if ($h -ne "72c347230107ef8a31098ec4d468a605244beef5f1ed00db97efa13518800653") { throw "voice pack checksum mismatch: $h" }
+          tar -xjf $f -C .models
+          if (!(Test-Path .models/kokoro-int8-multi-lang-v1_0/model.int8.onnx)) { throw "voice pack not extracted" }
+
       - name: Tests (offscreen GUI)
         env:
           QT_QPA_PLATFORM: offscreen
