@@ -184,7 +184,7 @@ def test_about_links(win, app):
     html = page.links._html
     assert 'href="https://github.com/Napistu69/TekSpeak"' in html
     assert 'href="https://overseer.ae"' in html
-    assert "0.1.0" in html and "MIT" in html
+    assert "0.1.1" in html and "MIT" in html
 
 
 def test_voices_page(win, app):
@@ -215,9 +215,9 @@ def _run(*args):
 def test_diagnose_json():
     res = _run("--diagnose")
     data = json.loads(res.stdout)
-    assert res.returncode == 0 and data["ok"] is True and data["version"] == "0.1.0"
+    assert res.returncode == 0 and data["ok"] is True and data["version"] == "0.1.1"
     assert set(data["documents"]) == {"txt", "md", "docx", "epub", "pdf"}
 
 
 def test_version_flag():
-    assert _run("--version").stdout.strip() == "TekSpeak 0.1.0"
+    assert _run("--version").stdout.strip() == "TekSpeak 0.1.1"

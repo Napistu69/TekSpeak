@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 - 2026-12-24
+- Settings → Appearance: clicking a built-in theme preset now clears saved custom colour overrides so the chosen theme takes effect immediately.
+- Jungle theme: unified the split title bar and About heading to spring-green "Tek" + white "Speak" to match the rest of the TekTribe suite.
+- CI: upgraded GitHub Actions workflow steps off deprecated Node.js 20 majors.
+
 ## 0.1.0 - 2026-12-23
 
 First version.

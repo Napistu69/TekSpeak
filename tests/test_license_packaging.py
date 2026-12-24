@@ -54,4 +54,4 @@ def test_packaging_files():
 def test_docs_present():
     for f in ("README.md", "CHANGELOG.md", "NOTICE", "LICENSE"):
         assert (ROOT / f).is_file(), f
-    assert "0.1.0" in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert "0.1.1" in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
