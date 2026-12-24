@@ -171,6 +171,14 @@ class LinkLabel(ShrinkLabel):
                             self._html))
 
 
+TITLE_ROLES = ("accent", "action")
+THEME_TITLE_ROLES = {"jungle": ("action", "text")}   # Jungle: "Tek" in spring green #00FF7F, "Speak" in white
+
+
+def title_roles() -> tuple[str, str]:
+    return THEME_TITLE_ROLES.get(mgr().appearance.theme, TITLE_ROLES)
+
+
 def about_html() -> str:
     return (f'{APP_NAME} {APP_VERSION} · MIT licence · {APP_COPYRIGHT} · no tracking, no account.<br>'
             f'<a href="{URL_GITHUB}">GitHub: {URL_GITHUB}</a><br>'
@@ -213,7 +221,8 @@ class AboutPage(QWidget):
         col.setContentsMargins(0, 0, 0, 0)
         col.setSpacing(3)
         row = FlowLayout(spacing=10)
-        self.title = SplitTitle.from_name(APP_NAME, "Tek")
+        first_role, second_role = title_roles()
+        self.title = SplitTitle.from_name(APP_NAME, "Tek", first_role=first_role, second_role=second_role)
         self.title.setProperty("role", "h1")
         row.addWidget(self.title)
         row.addWidget(label(f"v{APP_VERSION}", chip="accent"))

@@ -18,7 +18,7 @@ from ..settings import Settings
 from ..tts import packs
 from ..tts.engines import NeuralEngine, TestEngine, WindowsEngine, make_engine
 from ..updates import NEWER, check_latest
-from .pages import AboutPage, VoicesPage
+from .pages import AboutPage, VoicesPage, title_roles
 from .reader import ReaderPage
 from .status_strip import StatusStrip
 from .theme.manager import manager
@@ -144,6 +144,10 @@ class TekSpeakWindow(GlassShell):
         self.on_built()
 
     def on_built(self) -> None:
+        tb = getattr(self, "titlebar", None)
+        if tb is not None and hasattr(getattr(tb, "title", None), "first_role"):
+            tb.title.first_role, tb.title.second_role = title_roles()
+            tb.title._refresh()
         self._fill_engine_combos()
         self._player_changed()
         if getattr(self, "status_strip", None) is not None:
